@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="log.ico" />
+  <title>Advanced Calculator</title>
+  <style>
+    :root {
+      --bg-light: linear-gradient(135deg, #e0f7fa, #d1c4e9);
+      --bg-dark: linear-gradient(135deg, #1e1e2f, #2c3e50);
+      --card-light: #ffffffc7;
+      --card-dark: #2a2a3a;
+      --text-light: #1a237e;
+      --text-dark: #e3e3ff;
+      --accent: #3949ab;
+      --accent-dark: #5c6bc0;
+    }
+
+
+body {
+  font-family: 'Poppins', Arial, sans-serif;
+  background: var(--bg-light);
+  margin: 0;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: background 0.5s ease, color 0.3s ease;
+}
+
+body.dark {
+  background: var(--bg-dark);
+  color: var(--text-dark);
+}
+
+h1 {
+  color: var(--text-light);
+  font-size: 28px;
+  margin-bottom: 20px;
+  transition: color 0.3s ease;
+}
+
+body.dark h1 {
+  color: var(--text-dark);
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--accent-dark);
+  transform: scale(1.05);
+}
+
+.calculator {
+  background: var(--card-light);
+  padding: 25px 30px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 360px;
+  transition: background 0.5s ease, color 0.3s ease;
+}
+
+body.dark .calculator {
+  background: var(--card-dark);
+  box-shadow: 0 8px 25px rgba(255, 255, 255, 0.05);
+}
+
+label {
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: 10px;
+  margin-bottom: 6px;
+  font-size: 15px;
+  letter-spacing: 0.3px;
+  transition: color 0.3s ease;
+}
+
+body.dark label {
+  color: #9fa8da;
+}
+
+input, select, button {
+  margin: 5px 0 10px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #c5cae9;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+body.dark input, body.dark select {
+  background: #333;
+  color: #fff;
+  border: 1px solid #555;
+}
+
+input[type=number]:hover {
+  background: linear-gradient(45deg, #1f54b6, #3d538f42);
+  transform: scale(1.03);
+}
+
+input:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 6px rgba(63, 81, 181, 0.4);
+}
+
+select {
+  background: #f3f4fa;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+body.dark select {
+  background: #2e2e3d;
+}
+
+button.calc-btn {
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+button.calc-btn:hover {
+  background: var(--accent-dark);
+  transform: translateY(-2px);
+}
+
+#result {
+  margin-top: 15px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-light);
+  text-align: center;
+  transition: color 0.3s ease;
+}
+
+body.dark #result {
+  color: var(--text-dark);
+}
+
+
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+  <h1>Advanced Calculator</h1>
+
+  <div class="calculator">
+    <label for="num1">First Number</label>
+    <input type="number" id="num1" placeholder="Enter first number">
+
+
+<label for="num2">Second Number (if needed)</label>
+<input type="number" id="num2" placeholder="Enter second number">
+
+<label for="operator">Select Operation</label>
+<select id="operator">
+  <option value="+">Addition (+)</option>
+  <option value="-">Subtraction (-)</option>
+  <option value="*">Multiplication (×)</option>
+  <option value="/">Division (÷)</option>
+  <option value="^">Power (xʸ)</option>
+  <option value="%">Modulus (%)</option>
+  <option value="√">Square Root (√x)</option>
+  <option value="²">Square (x²)</option>
+  <option value="³">Cube (x³)</option>
+  <option value="sin">Sine (sin)</option>
+  <option value="cos">Cosine (cos)</option>
+  <option value="tan">Tangent (tan)</option>
+  <option value="log">Logarithm (log₁₀)</option>
+</select>
+
+<button class="calc-btn" onclick="calculate()">Calculate</button>
+<div id="result"></div>
+
+
+  </div>
+<footer>© <span id="year"></span> Mugisha is'haq All Rights Reserved</footer>
+  <script>
+    // Detect system theme
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (prefersDark) document.body.classList.add('dark');
+
+    // Toggle theme manually
+    function toggleTheme() {
+      const body = document.body;
+      const btn = document.querySelector('.theme-toggle');
+      body.classList.toggle('dark');
+      btn.textContent = body.classList.contains('dark') ? '☀️ Light Mode' : '🌙 Dark Mode';
+    }
+
+    // Advanced Calculator Logic
+    function calculate() {
+      const num1 = parseFloat(document.getElementById('num1').value);
+      const num2 = parseFloat(document.getElementById('num2').value);
+      const operator = document.getElementById('operator').value;
+      let result;
+
+      if (isNaN(num1)) {
+        result = "⚠️ Please enter at least the first number.";
+      } else {
+        switch (operator) {
+          case '+': result = num1 + num2; break;
+          case '-': result = num1 - num2; break;
+          case '*': result = num1 * num2; break;
+          case '/': result = num2 !== 0 ? num1 / num2 : "❌ Cannot divide by zero"; break;
+          case '^': result = Math.pow(num1, num2); break;
+          case '%': result = num1 % num2; break;
+          case '√': result = Math.sqrt(num1); break;
+          case '²': result = Math.pow(num1, 2); break;
+          case '³': result = Math.pow(num1, 3); break;
+          case 'sin': result = Math.sin(num1 * Math.PI / 180).toFixed(4); break;
+          case 'cos': result = Math.cos(num1 * Math.PI / 180).toFixed(4); break;
+          case 'tan': result = Math.tan(num1 * Math.PI / 180).toFixed(4); break;
+          case 'log': result = Math.log10(num1).toFixed(4); break;
+          default: result = "Invalid operation";
+        }
+      }
+
+      document.getElementById('result').textContent = "Result: " + result;
+    }
+  </script>
+
+</body>
+</html>
